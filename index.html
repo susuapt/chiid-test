@@ -314,7 +314,7 @@ function viewQuiz(){
   </div>
   <div class="card">
     <h2>${q.title}</h2>
-    ${q.image ? `< img src="${q.image}" alt="题目插图" style="width:100%;border-radius:12px;margin-bottom:14px;display:block;">` : ''}
+    ${q.image ? `<img src="${q.image}" alt="题目插图" style="width:100%;border-radius:12px;margin-bottom:14px;display:block;">` : ''}
     ${body}
     <div class="row" style="margin-top:16px;">
       <button class="btn ghost" data-action="prev-q" ${state.currentQ === 0 ? 'disabled' : ''}>上一题</button>
