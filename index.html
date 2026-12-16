@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>儿童心理性格倾向小测试（研究版）</title>
+<style>
+:root{
+  --primary:#5B8DEF; --primary-dark:#3D6FD4;
+  --bg:#F5F7FB; --card:#FFFFFF; --text:#2C3E50;
+  --muted:#7F8C9A; --border:#E4E9F2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6;
+  min-height:100vh; font-size:16px;
+}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;}
+.card{background:var(--card);border-radius:16px;padding:20px;
+  box-shadow:0 2px 12px rgba(44,62,80,.06);margin-bottom:16px;}
+h1{font-size:22px;margin:0 0 8px;line-height:1.4;}
+h2{font-size:18px;margin:0 0 12px;}
+p{margin:0 0 12px;}
+.muted{color:var(--muted);font-size:14px;}
+.small{font-size:13px;}
+.btn{display:block;width:100%;padding:14px 16px;border-radius:12px;border:none;
+  background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer;
+  transition:background .2s,opacity .2s;font-family:inherit;}
+.btn:hover{background:var(--primary-dark);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.ghost{background:#fff;color:var(--primary);border:1.5px solid var(--primary);}
+.btn.ghost:hover{background:#F0F5FF;}
+.row{display:flex;gap:10px;}
+.row .btn{flex:1;}
+.option{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;
+  border:1.5px solid var(--border);border-radius:12px;background:#fff;text-align:left;
+  font-size:16px;font-family:inherit;color:var(--text);cursor:pointer;margin-bottom:10px;
+  transition:all .15s;}
+.option:active{transform:scale(.99);}
+.option.selected{border-color:var(--primary);background:#F0F5FF;}
+.option .key{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#EEF2F9;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;}
+.option.selected .key{background:var(--primary);color:#fff;}
+.color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+.color-item{border:2px solid transparent;border-radius:12px;padding:0;overflow:hidden;
+  background:#fff;cursor:pointer;font-family:inherit;transition:all .15s;}
+.color-item .swatch{height:64px;width:100%;display:block;}
+.color-item .meta{display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:6px 4px;font-size:13px;color:var(--text);background:#fff;}
+.color-item .meta .k{font-weight:700;color:var(--muted);}
+.color-item.selected{border-color:var(--primary);box-shadow:0 0 0 3px rgba(91,141,239,.15);}
+.age-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.age-item{padding:14px 0;border:1.5px solid var(--border);border-radius:12px;
+  background:#fff;font-size:16px;font-family:inherit;color:var(--text);
+  cursor:pointer;transition:all .15s;}
+.age-item.selected{border-color:var(--primary);background:#F0F5FF;color:var(--primary);font-weight:700;}
+input[type="text"]{width:100%;padding:14px 16px;border:1.5px solid var(--border);
+  border-radius:12px;font-size:16px;font-family:inherit;color:var(--text);
+  outline:none;transition:border-color .15s;}
+input[type="text"]:focus{border-color:var(--primary);}
+.progress-wrap{margin-bottom:16px;}
+.progress-bar{height:6px;background:#E4E9F2;border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--primary);border-radius:3px;
+  transition:width .25s;width:0;}
+.progress-text{display:flex;justify-content:space-between;font-size:13px;
+  color:var(--muted);margin-bottom:8px;}
+.result-hero{text-align:center;padding:24px 16px;border-radius:16px;
+  background:linear-gradient(135deg,#EAF1FF,#F5F0FF);margin-bottom:16px;}
+.result-hero .type-name{font-size:26px;font-weight:800;color:var(--primary-dark);margin:0 0 6px;}
+.result-hero .keywords{font-size:14px;color:var(--muted);letter-spacing:1px;}
+.section-title{font-size:14px;font-weight:700;color:var(--primary-dark);
+  margin:0 0 8px;display:flex;align-items:center;gap:6px;}
+.disclaimer{font-size:12px;color:var(--muted);background:#F8FAFD;
+  border:1px solid var(--border);border-radius:10px;padding:12px;line-height:1.6;}
+.table-wrap{overflow-x:auto;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap;}
+th{background:#F0F5FF;color:var(--primary-dark);font-weight:700;position:sticky;top:0;}
+tbody tr:hover{background:#FAFCFF;}
+td.num{text-align:right;font-variant-numeric:tabular-nums;}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;}
+.tag-1{background:#FFEFEF;color:#E74C3C;}
+.tag-2{background:#EAF7F3;color:#2E9E7E;}
+.tag-3{background:#FFF6E6;color:#D68910;}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);
+  background:rgba(44,62,80,.92);color:#fff;padding:10px 20px;border-radius:24px;
+  font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;font-size:14px;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 配置 ================= */
+const CONFIG = {
+  // 留空使用 localStorage；填后端地址则 POST 提交
+  API_ENDPOINT: '',
+  STORAGE_KEY: 'child_personality_test_v1'
+};
+
+/* ================= 类型定义 ================= */
+const TYPES = {
+  TYPE_1: {
+    name: '控制不足型',
+    keywords: '散 · 急 · 难',
+    desc: '冲动、坐不住、易分心、坚持性差；想要就抢，兴趣容易被新鲜刺激带走，需要外部节奏带动投入。',
+    advice: '使用简短明确的指令；用可视化日程帮助建立节奏；先安排运动再安排安静活动；成人用稳定的外部节奏带动孩子投入。'
+  },
+  TYPE_2: {
+    name: '弹性型',
+    keywords: '稳 · 主动 · 灵活',
+    desc: '适应好、能自控、社交主动；新环境能较快投入，自信敢表达，常能带动同伴。',
+    advice: '继续提供自主选择的机会；多安排同伴合作活动；在孩子主动表达时给予具体肯定，帮助稳定优势。'
+  },
+  TYPE_3: {
+    name: '过度控制型',
+    keywords: '紧 · 怕 · 放不开',
+    desc: '拘谨、退缩、怕批评、遇新事紧张；合作顺从但放不开，精力多用在担心上，难以投入。',
+    advice: '提前预告流程和变化；给退路和缓冲时间；小步尝试、先接纳情绪再鼓励；避免当众批评，多给安全感。'
+  }
+};
+const ORDER = ['TYPE_1', 'TYPE_2', 'TYPE_3'];
+const DISCLAIMER = '本结果仅供家庭观察和研究参考，不构成心理诊断、医疗建议或教育评价。孩子的表现会随情境变化，请勿将结果作为标签使用。';
+
+/* ================= 题目 ================= */
+const QUESTIONS = [
+  {
+    id: 'q1', type: 'color',
+    title: '选择图中你最喜欢的颜色',
+    options: [
+      { key: 'A', label: '红色', color: '#E74C3C', type: 'TYPE_1' },
+      { key: 'B', label: '绿色', color: '#27AE60', type: 'TYPE_2' },
+      { key: 'C', label: '蓝色', color: '#3498DB', type: 'TYPE_3' },
+      { key: 'D', label: '黄色', color: '#F1C40F', type: 'TYPE_1' },
+      { key: 'E', label: '橙色', color: '#E67E22', type: 'TYPE_2' },
+      { key: 'F', label: '紫色', color: '#9B59B6', type: 'TYPE_3' }
+    ]
+  },
+  {
+    id: 'q2',
+    title: '别的小朋友伸手想和你拉手',
+    options: [
+      { key: 'A', label: '一下子扑过去', type: 'TYPE_1' },
+      { key: 'B', label: '伸手牵住', type: 'TYPE_2' },
+      { key: 'C', label: '把手藏身后', type: 'TYPE_3' }
+    ]
+  },
+  {
+    id: 'q3',
+    title: '大家拍手游戏',
+    options: [
+      { key: 'A', label: '乱蹦、停不下来', type: 'TYPE_1' },
+      { key: 'B', label: '跟着一起拍手', type: 'TYPE_2' },
+      { key: 'C', label: '站着不动，不伸手', type: 'TYPE_3' }
+    ]
+  },
+  {
+    id: 'q4',
+    title: '第一眼看到哪只小动物？',
+    options: [
+      { key: 'A', label: '🐰 蹦跳往前冲的小兔子', type: 'TYPE_1' },
+      { key: 'B', label: '🐑 温和结伴散步的小羊', type: 'TYPE_2' },
+      { key: 'C', label: '🐿️ 缩在洞口不敢出来的小松鼠', type: 'TYPE_3' }
+    ]
+  },
+  {
+    id: 'q5',
+    title: '皮球滚过来了',
+    options: [
+      { key: 'A', label: '立刻伸手抢着拍', type: 'TYPE_1' },
+      { key: 'B', label: '开心接住一起玩', type: 'TYPE_2' },
+      { key: 'C', label: '往后退，不敢碰', type: 'TYPE_3' }
+    ]
+  }
+];
+
+/* ================= 状态 ================= */
+const state = {
+  screen: new URLSearchParams(location.search).get('admin') === '1' ? 'admin' : 'landing',
+  agreed: false,
+  age: null,
+  className: '',
+  answers: [],   // 每题选中的 option key
+  currentQ: 0,
+  result: null
+};
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function getTypeName(t){ return TYPES[t] ? TYPES[t].name : t; }
+
+/* ================= 计分 ================= */
+function computeResult(types){
+  const count = { TYPE_1: 0, TYPE_2: 0, TYPE_3: 0 };
+  types.forEach(t => { if (count[t] !== undefined) count[t]++; });
+  const max = Math.max(count.TYPE_1, count.TYPE_2, count.TYPE_3);
+  // 优先级：TYPE_1 > TYPE_2 > TYPE_3
+  return { result: ORDER.find(t => count[t] === max), counts: count };
+}
+
+/* ================= 存储 ================= */
+function loadRecords(){
+  try {
+    const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+function saveRecord(record){
+  const records = loadRecords();
+  records.push(record);
+  try {
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {
+    console.warn('localStorage 写入失败', e);
+  }
+  // 可选：提交后端
+  if (CONFIG.API_ENDPOINT) {
+    fetch(CONFIG.API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    }).catch(err => console.warn('后端提交失败', err));
+  }
+}
+
+/* ================= 视图 ================= */
+function viewLanding(){
+  return `
+  <div class="card">
+    <h1>儿童心理性格倾向小测试</h1>
+    <p class="muted">研究版 · 适用 3-6 岁儿童 · 约 2-3 分钟</p>
+    <p>请家长或照护者根据孩子日常表现代填。测试共 5 题，每题选择最接近孩子反应的一项。</p>
+    <div class="disclaimer" style="margin-bottom:16px;">
+      本测试仅用于家庭观察和研究参考，不构成心理诊断、医疗建议或教育评价。结果不代表孩子的全部，也不应作为标签使用。
+    </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;cursor:pointer;">
+      <input type="checkbox" id="agree" data-action="toggle-agree" style="margin-top:4px;width:18px;height:18px;">
+      <span class="small">我已阅读并同意，以上信息仅用于本次测试与研究统计。</span>
+    </label>
+    <button class="btn" data-action="start" ${state.agreed ? '' : 'disabled'}>开始测试</button>
+  </div>
+  <p class="muted small" style="text-align:center;">共 5 题 · 结果唯一 · 不收集姓名与地区</p>
+  `;
+}
+
+function viewInfo(){
+  return `
+  <div class="card">
+    <h2>填写基本信息</h2>
+    <p class="muted small">仅用于研究分组统计，不收集姓名、地区等可识别信息。</p>
+    <div class="section-title">孩子年龄段</div>
+    <div class="age-grid">
+      ${[3,4,5,6].map(a => `
+        <button class="age-item ${state.age === a ? 'selected' : ''}" data-action="set-age" data-age="${a}">${a}岁</button>
+      `).join('')}
+    </div>
+    <div class="section-title">班级</div>
+    <input type="text" id="classNameInput" placeholder="例如：中一班" value="${escapeHtml(state.className)}" data-action="set-class" maxlength="20">
+    <div style="height:16px;"></div>
+    <button class="btn" data-action="to-quiz" ${(state.age && state.className.trim()) ? '' : 'disabled'}>下一步</button>
+  </div>
+  `;
+}
+
+function viewQuiz(){
+  const q = QUESTIONS[state.currentQ];
+  const selected = state.answers[state.currentQ];
+  const isLast = state.currentQ === QUESTIONS.length - 1;
+  const progress = Math.round((state.currentQ / QUESTIONS.length) * 100);
+
+  let body = '';
+  if (q.type === 'color') {
+    body = `<div class="color-grid">
+      ${q.options.map(o => `
+        <button class="color-item ${selected === o.key ? 'selected' : ''}" data-action="select" data-key="${o.key}">
+          <span class="swatch" style="background:${o.color}"></span>
+          <span class="meta"><span class="k">${o.key}</span>${o.label}</span>
+        </button>
+      `).join('')}
+    </div>`;
+  } else {
+    body = q.options.map(o => `
+      <button class="option ${selected === o.key ? 'selected' : ''}" data-action="select" data-key="${o.key}">
+        <span class="key">${o.key}</span>
+        <span>${o.label}</span>
+      </button>
+    `).join('');
+  }
+
+  return `
+  <div class="progress-wrap">
+    <div class="progress-text">
+      <span>第 ${state.currentQ + 1} / ${QUESTIONS.length} 题</span>
+      <span>${progress}%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+  </div>
+  <div class="card">
+    <h2>${q.title}</h2>
+    ${body}
+    <div class="row" style="margin-top:16px;">
+      <button class="btn ghost" data-action="prev-q" ${state.currentQ === 0 ? 'disabled' : ''}>上一题</button>
+      <button class="btn" data-action="next-q" ${selected ? '' : 'disabled'}>${isLast ? '查看结果' : '下一题'}</button>
+    </div>
+  </div>
+  `;
+}
+
+function viewResult(){
+  const type = TYPES[state.result];
+  return `
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="result-hero" style="margin:0;border-radius:0;">
+      <div class="muted small">测试结果</div>
+      <div class="type-name">${type.name}</div>
+      <div class="keywords">${type.keywords}</div>
+    </div>
+    <div style="padding:20px;">
+      <div class="section-title">行为特点</div>
+      <p>${type.desc}</p>
+      <div class="section-title">家庭观察建议</div>
+      <p>${type.advice}</p>
+      <div class="disclaimer">${DISCLAIMER}</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn ghost" data-action="restart">重新测试</button>
+    <button class="btn" data-action="share">分享结果</button>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:12px;">感谢参与本次研究</p>
+  `;
+}
+
+function viewAdmin(){
+  const records = loadRecords();
+  if (!records.length) {
+    return `
+    <div class="card">
+      <h2>后台统计</h2>
+      <div class="empty">暂无数据。请先完成测试，或刷新页面查看。</div>
+      <button class="btn ghost" data-action="to-landing">返回测试</button>
+    </div>`;
+  }
+  const groups = {};
+  records.forEach(r => {
+    const key = r.age + '|' + r.className;
+    if (!groups[key]) groups[key] = { age: r.age, className: r.className, total: 0, TYPE_1: 0, TYPE_2: 0, TYPE_3: 0 };
+    groups[key].total++;
+    groups[key][r.result] = (groups[key][r.result] || 0) + 1;
+  });
+  const rows = Object.values(groups).sort((a,b) => a.age - b.age || a.className.localeCompare(b.className, 'zh'));
+  const total = { total: 0, TYPE_1: 0, TYPE_2: 0, TYPE_3: 0 };
+  rows.forEach(r => {
+    total.total += r.total;
+    total.TYPE_1 += r.TYPE_1;
+    total.TYPE_2 += r.TYPE_2;
+    total.TYPE_3 += r.TYPE_3;
+  });
+  const pct = (n, t) => t ? ((n / t) * 100).toFixed(1) + '%' : '0.0%';
+
+  return `
+  <div class="card">
+    <h2>后台统计</h2>
+    <p class="muted small">共 ${records.length} 条记录 · 结果唯一 · 三类之和等于总人数</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>年龄段</th><th>班级</th><th>总人数</th>
+            <th>控制不足型</th><th>占比</th>
+            <th>弹性型</th><th>占比</th>
+            <th>过度控制型</th><th>占比</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>${r.age}岁</td>
+              <td>${escapeHtml(r.className)}</td>
+              <td class="num">${r.total}</td>
+              <td class="num">${r.TYPE_1}</td><td class="num">${pct(r.TYPE_1, r.total)}</td>
+              <td class="num">${r.TYPE_2}</td><td class="num">${pct(r.TYPE_2, r.total)}</td>
+              <td class="num">${r.TYPE_3}</td><td class="num">${pct(r.TYPE_3, r.total)}</td>
+            </tr>
+          `).join('')}
+          <tr style="font-weight:700;background:#F8FAFD;">
+            <td>汇总</td><td>全部</td>
+            <td class="num">${total.total}</td>
+            <td class="num">${total.TYPE_1}</td><td class="num">${pct(total.TYPE_1, total.total)}</td>
+            <td class="num">${total.TYPE_2}</td><td class="num">${pct(total.TYPE_2, total.total)}</td>
+            <td class="num">${total.TYPE_3}</td><td class="num">${pct(total.TYPE_3, total.total)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button class="btn ghost" data-action="export">导出 CSV</button>
+      <button class="btn" data-action="to-landing">返回测试</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>明细（本机）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>时间</th><th>年龄</th><th>班级</th><th>Q1-Q5</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+          ${records.slice().reverse().map(r => `
+            <tr>
+              <td>${new Date(r.createdAt).toLocaleString('zh-CN')}</td>
+              <td>${r.age}岁</td>
+              <td>${escapeHtml(r.className)}</td>
+              <td>${(r.answers || []).join('')}</td>
+              <td><span class="tag tag-${ORDER.indexOf(r.result) + 1}">${getTypeName(r.result)}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  `;
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  const app = $('app');
+  if (state.screen === 'landing') app.innerHTML = viewLanding();
+  else if (state.screen === 'info') app.innerHTML = viewInfo();
+  else if (state.screen === 'quiz') app.innerHTML = viewQuiz();
+  else if (state.screen === 'result') app.innerHTML = viewResult();
+  else if (state.screen === 'admin') app.innerHTML = viewAdmin();
+  window.scrollTo(0, 0);
+}
+
+/* ================= 事件 ================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+
+  if (action === 'toggle-agree') {
+    state.agreed = el.checked;
+    render();
+    return;
+  }
+  if (action === 'start') {
+    if (!state.agreed) return;
+    state.screen = 'info';
+    render();
+    return;
+  }
+  if (action === 'set-age') {
+    state.age = parseInt(el.dataset.age, 10);
+    render();
+    return;
+  }
+  if (action === 'to-quiz') {
+    if (!state.age || !state.className.trim()) return;
+    state.screen = 'quiz';
+    state.currentQ = 0;
+    state.answers = [];
+    render();
+    return;
+  }
+  if (action === 'select') {
+    state.answers[state.currentQ] = el.dataset.key;
+    render();
+    return;
+  }
+  if (action === 'prev-q') {
+    if (state.currentQ > 0) { state.currentQ--; render(); }
+    return;
+  }
+  if (action === 'next-q') {
+    if (!state.answers[state.currentQ]) return;
+    if (state.currentQ < QUESTIONS.length - 1) {
+      state.currentQ++;
+      render();
+    } else {
+      finishQuiz();
+    }
+    return;
+  }
+  if (action === 'restart') {
+    state.screen = 'landing';
+    state.agreed = false;
+    state.age = null;
+    state.className = '';
+    state.answers = [];
+    state.currentQ = 0;
+    state.result = null;
+    render();
+    return;
+  }
+  if (action === 'share') {
+    shareResult();
+    return;
+  }
+  if (action === 'export') {
+    exportCSV();
+    return;
+  }
+  if (action === 'to-landing') {
+    state.screen = 'landing';
+    render();
+    return;
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-action="set-class"]');
+  if (el) {
+    state.className = el.value;
+    const btn = document.querySelector('[data-action="to-quiz"]');
+    if (btn) btn.disabled = !(state.age && state.className.trim());
+  }
+});
+
+/* ================= 完成测试 ================= */
+function finishQuiz(){
+  const types = QUESTIONS.map((q, i) => {
+    const key = state.answers[i];
+    const opt = q.options.find(o => o.key === key);
+    return opt ? opt.type : null;
+  });
+  const { result, counts } = computeResult(types);
+  state.result = result;
+
+  saveRecord({
+    id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+    age: state.age,
+    className: state.className.trim(),
+    answers: state.answers.slice(),
+    types,
+    counts,
+    result,
+    createdAt: new Date().toISOString()
+  });
+
+  state.screen = 'result';
+  render();
+}
+
+/* ================= 分享 ================= */
+async function shareResult(){
+  const type = TYPES[state.result];
+  const text = `我家孩子的性格倾向测试结果：${type.name}（${type.keywords}）`;
+  const url = location.href.split('?')[0];
+  if (navigator.share) {
+    try { await navigator.share({ title: '儿童心理性格倾向小测试', text, url }); return; } catch (e) {}
+  }
+  try {
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    toast('已复制到剪贴板');
+  } catch (e) {
+    toast('分享失败，请截图保存');
+  }
+}
+
+/* ================= 导出 CSV ================= */
+function exportCSV(){
+  const records = loadRecords();
+  if (!records.length) { toast('暂无数据'); return; }
+  const header = ['序号','年龄段','班级','Q1','Q2','Q3','Q4','Q5','控制不足型','弹性型','过度控制型','最终结果','完成时间'];
+  const lines = [header.join(',')];
+  records.forEach((r, i) => {
+    const c = r.counts || {};
+    const row = [
+      i + 1,
+      r.age + '岁',
+      r.className,
+      (r.answers && r.answers[0]) || '',
+      (r.answers && r.answers[1]) || '',
+      (r.answers && r.answers[2]) || '',
+      (r.answers && r.answers[3]) || '',
+      (r.answers && r.answers[4]) || '',
+      c.TYPE_1 || 0, c.TYPE_2 || 0, c.TYPE_3 || 0,
+      getTypeName(r.result),
+      new Date(r.createdAt).toLocaleString('zh-CN')
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    lines.push(row);
+  });
+  const csv = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `儿童性格测试统计_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出 CSV');
+}
+
+/* ================= 启动 ================= */
+render();
+</script>
+</body>
+</html>
