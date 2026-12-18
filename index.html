@@ -186,6 +186,7 @@ const QUESTIONS = [
 const state = {
   screen: new URLSearchParams(location.search).get('admin') === '1' ? 'admin' : 'landing',
   agreed: false,
+  childName: '',
   age: null,
   className: '',
   answers: [],   // 每题选中的 option key
@@ -246,7 +247,7 @@ function viewLanding(){
   <div class="card">
     <h1>儿童心理性格倾向小测试</h1>
     <p class="muted">研究版 · 适用 3-6 岁儿童 · 约 2-3 分钟</p>
-    <p>请家长或照护者根据孩子日常表现代填。测试共 5 题，每题选择最接近孩子反应的一项。</p>
+    <p>请孩子自行完成测试老师可从旁辅助指导。测试共 5 题，每题选择最接近自己想法的一项。</p>
     <div class="disclaimer" style="margin-bottom:16px;">
       本测试仅用于家庭观察和研究参考，不构成心理诊断、医疗建议或教育评价。结果不代表孩子的全部，也不应作为标签使用。
     </div>
@@ -264,7 +265,10 @@ function viewInfo(){
   return `
   <div class="card">
     <h2>填写基本信息</h2>
-    <p class="muted small">仅用于研究分组统计，不收集姓名、地区等可识别信息。</p>
+    <p class="muted small">用于测试记录与班级统计，不收集地区等隐私信息。</p >
+    <div class="section-title">孩子姓名</div>
+    <input type="text" id="nameInput" placeholder="请输入孩子姓名" value="${escapeHtml(state.childName)}" data-action="set-name" maxlength="20">
+    <div style="height:16px;"></div>
     <div class="section-title">孩子年龄段</div>
     <div class="age-grid">
       ${[3,4,5,6].map(a => `
@@ -274,7 +278,7 @@ function viewInfo(){
     <div class="section-title">班级</div>
     <input type="text" id="classNameInput" placeholder="例如：中一班" value="${escapeHtml(state.className)}" data-action="set-class" maxlength="20">
     <div style="height:16px;"></div>
-    <button class="btn" data-action="to-quiz" ${(state.age && state.className.trim()) ? '' : 'disabled'}>下一步</button>
+    <button class="btn" data-action="to-quiz" ${(state.childName.trim() && state.age && state.className.trim()) ? '' : 'disabled'}>下一步</button>
   </div>
   `;
 }
@@ -421,12 +425,13 @@ function viewAdmin(){
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>时间</th><th>年龄</th><th>班级</th><th>Q1-Q5</th><th>结果</th></tr>
+         <tr><th>时间</th><th>姓名</th><th>年龄</th><th>班级</th><th>Q1-Q5</th><th>结果</th></tr> 
         </thead>
         <tbody>
           ${records.slice().reverse().map(r => `
             <tr>
               <td>${new Date(r.createdAt).toLocaleString('zh-CN')}</td>
+              <td>${escapeHtml(r.name || '')}</td>
               <td>${r.age}岁</td>
               <td>${escapeHtml(r.className)}</td>
               <td>${(r.answers || []).join('')}</td>
@@ -474,12 +479,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (action === 'to-quiz') {
-    if (!state.age || !state.className.trim()) return;
-    state.screen = 'quiz';
-    state.currentQ = 0;
-    state.answers = [];
-    render();
-    return;
+   if (!state.childName.trim() || !
+       state.age || !state.className.trim()) return; 
   }
   if (action === 'select') {
     state.answers[state.currentQ] = el.dataset.key;
@@ -503,6 +504,7 @@ document.addEventListener('click', e => {
   if (action === 'restart') {
     state.screen = 'landing';
     state.agreed = false;
+    state.childName = '';
     state.age = null;
     state.className = '';
     state.answers = [];
@@ -527,14 +529,13 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('input', e => {
-  const el = e.target.closest('[data-action="set-class"]');
-  if (el) {
-    state.className = el.value;
-    const btn = document.querySelector('[data-action="to-quiz"]');
-    if (btn) btn.disabled = !(state.age && state.className.trim());
-  }
+  const el = e.target.closest('[data-action="set-name"], [data-action="set-class"]');
+  if (!el) return;
+  if (el.dataset.action === 'set-name') state.childName = el.value;
+  if (el.dataset.action === 'set-class') state.className = el.value;
+  const btn = document.querySelector('[data-action="to-quiz"]');
+  if (btn) btn.disabled = !(state.childName.trim() && state.age && state.className.trim());
 });
-
 /* ================= 完成测试 ================= */
 function finishQuiz(){
   const types = QUESTIONS.map((q, i) => {
@@ -547,6 +548,7 @@ function finishQuiz(){
 
   saveRecord({
     id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+    name: state.childName.trim(),
     age: state.age,
     className: state.className.trim(),
     answers: state.answers.slice(),
@@ -580,12 +582,13 @@ async function shareResult(){
 function exportCSV(){
   const records = loadRecords();
   if (!records.length) { toast('暂无数据'); return; }
-  const header = ['序号','年龄段','班级','Q1','Q2','Q3','Q4','Q5','控制不足型','弹性型','过度控制型','最终结果','完成时间'];
+  const header = ['序号','姓名','年龄段','班级','Q1','Q2','Q3','Q4','Q5','控制不足型','弹性型','过度控制型','最终结果','完成时间'];
   const lines = [header.join(',')];
   records.forEach((r, i) => {
     const c = r.counts || {};
     const row = [
       i + 1,
+       r.name || '',
       r.age + '岁',
       r.className,
       (r.answers && r.answers[0]) || '',
